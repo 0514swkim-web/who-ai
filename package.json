@@ -1,0 +1,25 @@
+{
+  "name": "who-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Who.ai — AI가 실시간으로 질문을 만드는 가치관 밸런스 게임",
+  "workspaces": [
+    "src/frontend",
+    "src/backend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev --workspace src/backend\" \"npm run dev --workspace src/frontend\"",
+    "build": "npm run build --workspace src/frontend && npm run build --workspace src/backend",
+    "test": "npm run test --workspaces --if-present",
+    "start": "npm run start --workspace src/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.64.6"
+  }
+}

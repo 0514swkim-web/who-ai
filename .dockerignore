@@ -1,0 +1,22 @@
+# 의존성·빌드 산출물은 이미지 안에서 새로 만든다
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+
+# 시크릿은 이미지에 절대 넣지 않는다 (런타임 -e / --env-file 로만 주입)
+**/.env
+**/.env.*
+!**/.env.example
+
+# 개발 메타데이터
+.git
+.github
+.claude
+_workspace
+**/.DS_Store
+**/*.log
+playwright-report
+test-results
+Dockerfile
+.dockerignore

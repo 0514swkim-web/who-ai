@@ -1,0 +1,28 @@
+# Render Blueprint — 서버 하나가 빌드된 프론트엔드(src/frontend/dist)와 /api를 함께 서빙한다.
+# Render 대시보드 → New → Blueprint 로 이 저장소를 고르면 아래 설정이 그대로 적용된다.
+services:
+  - type: web
+    name: who-ai
+    runtime: node
+    plan: free
+    # NODE_ENV=production이면 npm이 devDependencies(tsc, vite)를 건너뛰므로 --include=dev가 필요하다
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_STATIC
+        value: "true"
+      # Render 앞단 프록시 1단 — 요청 제한이 실제 사용자 IP 기준으로 동작하도록
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLAUDE_MODEL
+        value: claude-opus-5-5
+      - key: AI_EFFORT
+        value: low
+      # 값은 대시보드에서 직접 입력한다 (저장소에 키를 넣지 않는다). 비워두면 예시 질문 모드로 동작.
+      - key: ANTHROPIC_API_KEY
+        sync: false

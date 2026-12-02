@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: install → build → test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # API 키 없이 통과해야 한다 (AI 호출은 테스트에서 mock, 키 없으면 aiEnabled=false 예시 모드)
+    env:
+      ANTHROPIC_API_KEY: ""
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            package.json
+
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Check API key not in frontend bundle
+        run: |
+          if grep -rq "sk-ant" src/frontend/dist; then
+            echo "::error::'sk-ant' 문자열이 프론트 빌드 산출물에서 발견되었습니다."
+            exit 1
+          fi
+          echo "OK: 프론트 번들에 API 키 흔적 없음"
+
+  docker:
+    name: docker build (smoke)
+    runs-on: ubuntu-latest
+    needs: build-test
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t who-ai:ci .
+      - name: Run container without key and hit /api/health
+        run: |
+          docker run -d --name who-ai -p 8787:8787 who-ai:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8787/api/health; then echo; break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:8787/api/health | grep -q '"aiEnabled":false'
+          curl -fsS http://localhost:8787/ | grep -qi "<html"
+      - name: Container logs
+        if: always()
+        run: docker logs who-ai || true
