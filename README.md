@@ -2,7 +2,15 @@
 
 > 팀 乘終船 (김선욱, 전종환, 하승호) · 인공지능입문 하네스 엔지니어링 팀 과제 (2026.10)
 >
-> 🔗 서비스: https://who-ai.onrender.com · 원본 저장소: [haseungho0411/Who.ai](https://github.com/haseungho0411/Who.ai)
+> 🔗 원본 저장소: [haseungho0411/Who.ai](https://github.com/haseungho0411/Who.ai) · 배포: 수업 기간 Render에 배포해 시연했고, 현재는 중단된 상태입니다.
+
+## 화면
+
+| 테마 선택 | A vs B 질문 | 결과 요약 |
+|---|---|---|
+| ![테마 선택](docs/screenshots/01_theme_select.png) | ![질문](docs/screenshots/02_question.png) | ![결과](docs/screenshots/03_result.png) |
+
+<sub>API 키 없이 실행한 "예시 질문 모드" 화면입니다. 키를 넣으면 같은 화면에서 AI가 매 라운드 질문을 새로 만들고(기본 10라운드), 결과도 AI가 요약합니다.</sub>
 
 ## 이 저장소에 대해
 
